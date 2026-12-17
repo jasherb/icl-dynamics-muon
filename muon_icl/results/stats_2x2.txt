@@ -1,0 +1,79 @@
+Muon x ICL: 2x2 statistics on E1 (uniform classes, no penalty), from report_figs.py.
+Main effects: exact two-sided permutation test of the pooled means, e.g. readout Muon
+(AM+MM) vs readout Adam (AA+MA). Interaction: contrast (MM-MA)-(AM-AA); p_F = nested-model
+F test, p_perm = Freedman-Lane permutation test (20000 permutations). Holm = Holm-adjusted
+p over the 24 tests (8 metrics x 3 effects) at that lr, using p_perm for the interaction.
+Runs without a value are left out (t_flip: no clear ICL phase on flip data); n is shown.
+Times in millions of sequences. The lr 3e-6 runs are partial and left out.
+
+=== lr 1e-05  (seeds per cell: AA 3, AM 3, MA 3, MM 3) ===
+metric                        AA      AM      MA      MM | readout M-A      p   Holm |  attn M-A      p   Holm | interact.    p_F p_perm   Holm
+ICL onset t_on (M)         5.833   6.733   4.200   4.500 |      +0.600  0.563  1.000 |    -1.933  0.056  1.000 |    -0.600  0.752  0.731  1.000
+ICL peak time t* (M)      11.933  10.800   8.000   8.100 |      -0.517  0.838  1.000 |    -3.317  0.106  1.000 |    +1.233  0.762  0.769  1.000
+peak ICL A*                0.920   0.873   0.936   0.933 |      -0.025  0.387  1.000 |    +0.038  0.147  1.000 |    +0.044  0.419  0.410  1.000
+ICL half-life tau (M)     17.900  13.567  26.500  20.867 |      -4.983  0.361  1.000 |    +7.950  0.141  1.000 |    -1.300  0.903  0.893  1.000
+switch time t_flip (M)    18.767  11.300  14.467  13.300 |      -4.117  0.366  1.000 |    -1.897  0.703  1.000 |    +6.300  0.513  0.515  1.000  n: AM 2
+loss at the switch         0.256   0.125   0.104   0.080 |      -0.082  0.662  1.000 |    -0.112  0.255  1.000 |    +0.108  0.631  0.718  1.000  n: AM 2
+loss at ICL onset          2.253   1.233   3.216   2.459 |      -0.889  0.260  1.000 |    +1.095  0.162  1.000 |    +0.263  0.868  0.864  1.000
+training loss at 10M       0.244   0.166   0.165   0.105 |      -0.069  0.032  0.747 |    -0.070  0.030  0.727 |    +0.019  0.607  0.599  1.000
+
+=== lr 3e-05  (seeds per cell: AA 3, AM 3, MA 3, MM 3) ===
+metric                        AA      AM      MA      MM | readout M-A      p   Holm |  attn M-A      p   Holm | interact.    p_F p_perm   Holm
+ICL onset t_on (M)         2.135   2.180   1.431   1.519 |      +0.067  0.803  1.000 |    -0.683  0.022  0.476 |    +0.043  0.932  0.932  1.000
+ICL peak time t* (M)       3.424   3.412   3.081   3.005 |      -0.044  0.920  1.000 |    -0.375  0.325  1.000 |    -0.064  0.938  0.931  1.000
+peak ICL A*                0.934   0.922   0.942   0.945 |      -0.005  0.699  1.000 |    +0.015  0.210  1.000 |    +0.015  0.585  0.580  1.000
+ICL half-life tau (M)     10.068  10.785   9.057   7.711 |      -0.315  0.877  1.000 |    -2.043  0.409  1.000 |    -2.064  0.708  0.697  1.000
+switch time t_flip (M)     5.667   4.722   5.721   4.961 |      -0.828  0.273  1.000 |    +0.053  0.944  1.000 |    +0.185  0.916  0.912  1.000  n: AM 2
+loss at the switch         0.129   0.102   0.092   0.073 |      -0.026  0.251  1.000 |    -0.036  0.128  1.000 |    +0.008  0.856  0.853  1.000  n: AM 2
+loss at ICL onset          1.773   1.279   3.018   2.350 |      -0.581  0.348  1.000 |    +1.158  0.050  1.000 |    -0.173  0.877  0.832  1.000
+training loss at 10M       0.061   0.025   0.044   0.024 |      -0.028  0.002  0.052 |    -0.009  0.387  1.000 |    +0.015  1e-05  0.002  0.052
+
+=== lr 1e-04  (seeds per cell: AA 5, AM 5, MA 5, MM 5) ===
+metric                        AA      AM      MA      MM | readout M-A      p   Holm |  attn M-A      p   Holm | interact.    p_F p_perm   Holm
+ICL onset t_on (M)         0.706   0.526   0.442   0.477 |      -0.072  0.384  1.000 |    -0.157  0.015  0.318 |    +0.215  0.099  0.093  1.000
+ICL peak time t* (M)       1.942   1.452   1.217   1.171 |      -0.268  0.254  1.000 |    -0.503  0.022  0.431 |    +0.444  0.271  0.270  1.000
+peak ICL A*                0.956   0.954   0.956   0.958 |      -0.000  0.987  1.000 |    +0.002  0.707  1.000 |    +0.004  0.740  0.747  1.000
+ICL half-life tau (M)      7.720  11.949   6.654   8.760 |      +3.167  0.159  1.000 |    -2.127  0.356  1.000 |    -2.123  0.636  0.639  1.000
+switch time t_flip (M)     3.697   2.942   3.076   2.746 |      -0.542  0.091  1.000 |    -0.408  0.223  1.000 |    +0.426  0.492  0.513  1.000
+loss at the switch         0.094   0.055   0.075   0.055 |      -0.030  6e-05  0.001 |    -0.009  0.398  1.000 |    +0.019  0.228  0.245  1.000
+loss at ICL onset          1.978   2.095   3.255   2.418 |      -0.360  0.456  1.000 |    +0.800  0.084  1.000 |    -0.955  0.293  0.287  1.000
+training loss at 10M       0.032   0.015   0.025   0.016 |      -0.013  1e-05  3e-04 |    -0.003  0.322  1.000 |    +0.007  5e-05  2e-04  0.004
+
+=== lr 3e-04  (seeds per cell: AA 3, AM 3, MA 3, MM 3) ===
+metric                        AA      AM      MA      MM | readout M-A      p   Holm |  attn M-A      p   Holm | interact.    p_F p_perm   Holm
+ICL onset t_on (M)         0.243   0.244   0.168   0.192 |      +0.013  0.779  1.000 |    -0.063  0.022  0.476 |    +0.023  0.642  0.703  1.000
+ICL peak time t* (M)       1.401   0.735   1.519   0.727 |      -0.729  0.045  0.864 |    +0.055  0.894  1.000 |    -0.125  0.867  0.870  1.000
+peak ICL A*                0.959   0.962   0.971   0.968 |      +0.000  0.996  1.000 |    +0.009  0.030  0.606 |    -0.007  0.538  0.651  1.000
+ICL half-life tau (M)     15.341  20.165   9.041  16.473 |      +6.128  0.206  1.000 |    -4.996  0.307  1.000 |    +2.608  0.785  0.788  1.000
+switch time t_flip (M)     2.719   2.360   3.317   2.735 |      -0.471  0.318  1.000 |    +0.487  0.299  1.000 |    -0.224  0.809  0.863  1.000
+loss at the switch         0.101   0.059   0.063   0.054 |      -0.026  0.006  0.156 |    -0.022  0.262  1.000 |    +0.034  0.396  0.495  1.000
+loss at ICL onset          2.376   1.443   4.050   2.486 |      -1.249  0.056  1.000 |    +1.359  0.022  0.476 |    -0.631  0.432  0.422  1.000
+training loss at 10M       0.028   0.022   0.024   0.021 |      -0.005  0.011  0.249 |    -0.003  0.136  1.000 |    +0.003  0.260  0.249  1.000
+
+=== Each effect across learning rates: difference (raw p); combined over the 4 lrs ===
+fisher = Fisher's combined p of the 4 per-lr p values (independent runs); Holm over the
+24 combined tests; sign = lrs with a negative difference (Muon lower/earlier), of 4.
+ICL onset t_on (M)       readout Muon - Adam          1e-05: +0.600 (0.563)  3e-05: +0.067 (0.803)  1e-04: -0.072 (0.384)  3e-04: +0.013 (0.779)  | fisher 0.857, Holm 1.000, sign 1/4
+ICL onset t_on (M)       attention Muon - Adam        1e-05: -1.933 (0.056)  3e-05: -0.683 (0.022)  1e-04: -0.157 (0.015)  3e-04: -0.063 (0.022)  | fisher 3e-04, Holm 0.006, sign 4/4
+ICL onset t_on (M)       interaction (MM-MA)-(AM-AA)  1e-05: -0.600 (0.731)  3e-05: +0.043 (0.932)  1e-04: +0.215 (0.093)  3e-04: +0.023 (0.703)  | fisher 0.621, Holm 1.000, sign 1/4
+ICL peak time t* (M)     readout Muon - Adam          1e-05: -0.517 (0.838)  3e-05: -0.044 (0.920)  1e-04: -0.268 (0.254)  3e-04: -0.729 (0.045)  | fisher 0.306, Holm 1.000, sign 4/4
+ICL peak time t* (M)     attention Muon - Adam        1e-05: -3.317 (0.106)  3e-05: -0.375 (0.325)  1e-04: -0.503 (0.022)  3e-04: +0.055 (0.894)  | fisher 0.067, Holm 1.000, sign 3/4
+ICL peak time t* (M)     interaction (MM-MA)-(AM-AA)  1e-05: +1.233 (0.769)  3e-05: -0.064 (0.931)  1e-04: +0.444 (0.270)  3e-04: -0.125 (0.870)  | fisher 0.894, Holm 1.000, sign 2/4
+peak ICL A*              readout Muon - Adam          1e-05: -0.025 (0.387)  3e-05: -0.005 (0.699)  1e-04: -0.000 (0.987)  3e-04: +0.000 (0.996)  | fisher 0.954, Holm 1.000, sign 3/4
+peak ICL A*              attention Muon - Adam        1e-05: +0.038 (0.147)  3e-05: +0.015 (0.210)  1e-04: +0.002 (0.707)  3e-04: +0.009 (0.030)  | fisher 0.067, Holm 1.000, sign 0/4
+peak ICL A*              interaction (MM-MA)-(AM-AA)  1e-05: +0.044 (0.410)  3e-05: +0.015 (0.580)  1e-04: +0.004 (0.747)  3e-04: -0.007 (0.651)  | fisher 0.828, Holm 1.000, sign 1/4
+ICL half-life tau (M)    readout Muon - Adam          1e-05: -4.983 (0.361)  3e-05: -0.315 (0.877)  1e-04: +3.167 (0.159)  3e-04: +6.128 (0.206)  | fisher 0.331, Holm 1.000, sign 2/4
+ICL half-life tau (M)    attention Muon - Adam        1e-05: +7.950 (0.141)  3e-05: -2.043 (0.409)  1e-04: -2.127 (0.356)  3e-04: -4.996 (0.307)  | fisher 0.256, Holm 1.000, sign 3/4
+ICL half-life tau (M)    interaction (MM-MA)-(AM-AA)  1e-05: -1.300 (0.893)  3e-05: -2.064 (0.697)  1e-04: -2.123 (0.639)  3e-04: +2.608 (0.788)  | fisher 0.970, Holm 1.000, sign 3/4
+switch time t_flip (M)   readout Muon - Adam          1e-05: -4.117 (0.366)  3e-05: -0.828 (0.273)  1e-04: -0.542 (0.091)  3e-04: -0.471 (0.318)  | fisher 0.165, Holm 1.000, sign 4/4
+switch time t_flip (M)   attention Muon - Adam        1e-05: -1.897 (0.703)  3e-05: +0.053 (0.944)  1e-04: -0.408 (0.223)  3e-04: +0.487 (0.299)  | fisher 0.621, Holm 1.000, sign 2/4
+switch time t_flip (M)   interaction (MM-MA)-(AM-AA)  1e-05: +6.300 (0.515)  3e-05: +0.185 (0.912)  1e-04: +0.426 (0.513)  3e-04: -0.224 (0.863)  | fisher 0.925, Holm 1.000, sign 1/4
+loss at the switch       readout Muon - Adam          1e-05: -0.082 (0.662)  3e-05: -0.026 (0.251)  1e-04: -0.030 (6e-05)  3e-04: -0.026 (0.006)  | fisher 6e-05, Holm 0.001, sign 4/4
+loss at the switch       attention Muon - Adam        1e-05: -0.112 (0.255)  3e-05: -0.036 (0.128)  1e-04: -0.009 (0.398)  3e-04: -0.022 (0.262)  | fisher 0.182, Holm 1.000, sign 4/4
+loss at the switch       interaction (MM-MA)-(AM-AA)  1e-05: +0.108 (0.718)  3e-05: +0.008 (0.853)  1e-04: +0.019 (0.245)  3e-04: +0.034 (0.495)  | fisher 0.736, Holm 1.000, sign 0/4
+loss at ICL onset        readout Muon - Adam          1e-05: -0.889 (0.260)  3e-05: -0.581 (0.348)  1e-04: -0.360 (0.456)  3e-04: -1.249 (0.056)  | fisher 0.145, Holm 1.000, sign 4/4
+loss at ICL onset        attention Muon - Adam        1e-05: +1.095 (0.162)  3e-05: +1.158 (0.050)  1e-04: +0.800 (0.084)  3e-04: +1.359 (0.022)  | fisher 0.004, Holm 0.089, sign 0/4
+loss at ICL onset        interaction (MM-MA)-(AM-AA)  1e-05: +0.263 (0.864)  3e-05: -0.173 (0.832)  1e-04: -0.955 (0.287)  3e-04: -0.631 (0.422)  | fisher 0.770, Holm 1.000, sign 3/4
+training loss at 10M     readout Muon - Adam          1e-05: -0.069 (0.032)  3e-05: -0.028 (0.002)  1e-04: -0.013 (1e-05)  3e-04: -0.005 (0.011)  | fisher 3e-08, Holm 6e-07, sign 4/4
+training loss at 10M     attention Muon - Adam        1e-05: -0.070 (0.030)  3e-05: -0.009 (0.387)  1e-04: -0.003 (0.322)  3e-04: -0.003 (0.136)  | fisher 0.056, Holm 1.000, sign 4/4
+training loss at 10M     interaction (MM-MA)-(AM-AA)  1e-05: +0.019 (0.599)  3e-05: +0.015 (0.002)  1e-04: +0.007 (2e-04)  3e-04: +0.003 (0.249)  | fisher 6e-05, Holm 0.001, sign 0/4

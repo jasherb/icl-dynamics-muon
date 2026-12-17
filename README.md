@@ -1,3 +1,9 @@
+> **Course-project fork (COMS 4776, Fall 2026).** This fork adds the experiments of the report
+> *Does the Optimizer Decide Whether In-Context Learning Survives?* (Adam vs. Muon, routed
+> separately to the attention matrices and the readout) on top of upstream commit `85b895c`.
+> **Start with [`muon_icl/README.md`](muon_icl/README.md).** Everything below this note is the
+> upstream README, unchanged.
+
 # In context learning dynamics in transformers
 
 ## Table of Contents

@@ -72,7 +72,9 @@ def get_constant_burst_seq_idxs(
   query = jax.random.categorical(
     query_key, jnp.log(class_distr), shape=(1, num_seqs)
   )
-  mask = jnp.ones((num_seqs, num_classes)) - jnp.eye(num_classes)[query[0]]
+  # (project change) one_hot gives the same values as jnp.eye(num_classes)[idx] without
+  # materializing a num_classes x num_classes matrix (12.4 -> ~1 ms per batch at 12800 classes).
+  mask = jnp.ones((num_seqs, num_classes)) - jax.nn.one_hot(query[0], num_classes)
   left_to_sample = context_len - burstiness
 
   def _sample_masked(k, m, n=1):
@@ -84,7 +86,7 @@ def get_constant_burst_seq_idxs(
   if burstiness > 0 and distractor:
     assert burstiness * 2 <= context_len
     distractors = _sample_masked(distractor_key, mask)
-    mask -= jnp.eye(num_classes)[distractors[0]]
+    mask -= jax.nn.one_hot(distractors[0], num_classes)
     left_to_sample -= burstiness
 
   if unique_rest:

@@ -49,7 +49,28 @@ def create_parser():
   parser.add_argument('--train_bs', default=32, type=int, help="Train batch size. Note that train sequences will change if batch size changes.")
   parser.add_argument('--train_microbs', default=None, type=int, help="Train microbatch size. If specified, the train batch will be split into microbatches of the specified size, and gradients will be averaged before updating. NOTE: if microbatching is being used, the jitting needs to be modified (as we do not want to jit the full train step, as that would jit a big for loop).")
   parser.add_argument('--lr', default=1e-5, type=float, help="Learning rate")
-  parser.add_argument('--optimizer', default='adam', type=str, choices=['adam', 'sgd', 'warmup_decay', 'cosine'], help="Optimizer to use.")
+  parser.add_argument('--optimizer', default='adam', type=str, choices=['adam', 'sgd', 'warmup_decay', 'cosine', 'muon_routed'], help="Optimizer to use. 'muon_routed' uses Muon for the groups selected by --muon_attn / --muon_readout and Adam for everything else (see muon_opt.py).")
+  # Muon x ICL project options (only used with --optimizer muon_routed)
+  parser.add_argument('--muon_attn', action='store_true', help="Use Muon for the attention matrices (fused QKV as 3 blocks, and output projection) of every layer.")
+  parser.add_argument('--muon_readout', action='store_true', help="Use Muon for the readout/unembedding matrix W_U.")
+  parser.add_argument('--muon_beta', default=0.95, type=float, help="Muon momentum.")
+  parser.add_argument('--muon_no_nesterov', action='store_true', help="Disable Nesterov momentum in Muon.")
+  parser.add_argument('--muon_ns_steps', default=5, type=int, help="Newton-Schulz iterations.")
+  parser.add_argument('--muon_rms_scale', default=0.2, type=float, help="Muon update is scaled by rms_scale*sqrt(max(m,n)) to match Adam's update RMS (Liu et al. 2025).")
+  # Logging / stopping options added for the project
+  parser.add_argument('--log_means_only', action='store_true', help="Store only per-evaluator means (not per-sequence arrays) and per-interval mean train metrics. Keeps log.h5 small for sweeps.")
+  parser.add_argument('--log_mech', action='store_true', help="Log attention-based mechanism metrics (layer-1 previous-token score, layer-2 induction strength on flip data) and weight-matrix statistics at every eval.")
+  parser.add_argument('--early_stop_patience', default=None, type=int, help="If set, stop training once ICL accuracy (evaluator --early_stop_evaluator) has stayed below its half-peak level for this many sequences after the peak.")
+  parser.add_argument('--early_stop_evaluator', default='icl', type=str, help="Evaluator used for early stopping.")
+  parser.add_argument('--early_stop_min_peak', default=0.6, type=float, help="Early stopping only triggers if the evaluator's peak accuracy reached at least this value.")
+  parser.add_argument('--early_stop_metric', default='in_context_acc', type=str, help="Metric of the early-stopping evaluator. in_context_acc = argmax over the labels present in context (chance 0.5).")
+  parser.add_argument('--early_stop_chance', default=0.5, type=float, help="Chance level c of the early-stopping metric; the half-peak level is c + (peak - c)/2.")
+  parser.add_argument('--steps_per_call', default=1, type=int, help="Training steps per compiled call (lax.scan). 1 = original per-step loop. >1 removes per-step Python dispatch; evals/checkpoints then happen at multiples of this many steps.")
+  parser.add_argument('--scan_unroll', default=1, type=int, help="With --steps_per_call > 1: lax.scan unroll factor.")
+  parser.add_argument('--auto_resume', action='store_true', help="Preemption-safe mode (see preempt.py): resume from run_folder/resume.pkl if it exists, write it every --resume_every_sec, and on SIGTERM/SIGINT/SIGUSR1 or --stop_file write it and exit with code 75.")
+  parser.add_argument('--resume_every_sec', default=300.0, type=float, help="With --auto_resume: seconds of wall-clock time between resume checkpoints.")
+  parser.add_argument('--stop_file', default=None, type=str, help="With --auto_resume: if this file exists, checkpoint and exit with code 75 (checked every 2 s).")
+  parser.add_argument('--debug_stop_at_iter', default=None, type=int, help="Testing only: behave as if a stop signal arrived at this iteration.")
   parser.add_argument('--weight_decay', default=0.0, type=float, help="Weight decay.")
   parser.add_argument('--load_from_ckpt', default=None, type=str, help="Checkpoint file to load from")
   parser.add_argument('--load_from_ckpt_cfg', default=None, type=str, help="Config of checkpointed model to load. Overrides current model config params as otherwise equinox won't let us load in.")
@@ -247,7 +268,19 @@ def get_model_from_opts(opts, input_shape=None):
   return model
 
 
-def get_optimizer_from_opts(opts):
+def get_optimizer_from_opts(opts, model=None):
+  if opts.optimizer == 'muon_routed':
+    import muon_opt
+    assert model is not None, "muon_routed needs the model to label parameter groups"
+    optimizer, labels = muon_opt.make_routed_optimizer(
+      model, lr=opts.lr,
+      muon_attn=opts.muon_attn, muon_readout=opts.muon_readout,
+      beta=opts.muon_beta, nesterov=(not opts.muon_no_nesterov),
+      ns_steps=opts.muon_ns_steps, rms_scale=opts.muon_rms_scale)
+    print("Optimizer routing (muon_attn={}, muon_readout={}):".format(opts.muon_attn, opts.muon_readout))
+    for path, lab in muon_opt.describe_labels(labels):
+      print("  {:45s} {}".format(path, lab))
+    return optimizer
   if opts.optimizer == 'adam':
     optimizer = optax.adam(learning_rate=opts.lr)
   elif opts.optimizer == 'sgd':

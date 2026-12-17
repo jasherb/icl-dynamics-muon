@@ -1,0 +1,22 @@
+Per-class accuracy (eval_per_class.py). copy = correct label in context (CIWL), full vocabulary; ctx = same, argmax over context labels only (chance 0.5); pure = label not in context.
+head = ranks 1-100, tail = ranks 6401-12800 (rarer half). Values at the final checkpoint.
+
+run                                final_M   copy   head   tail ctx_tail   pure
+E4_AA_lr3e-5_zipf1_s0                 64.0  0.664  0.938  0.571    0.680  0.000
+E4_AA_lr3e-5_zipf1_s1                 64.0  0.745  0.948  0.659    0.771  0.000
+E4_AA_lr3e-5_zipf1_s2                 64.0  0.578  0.953  0.507    0.613  0.000
+E4_AM_lr3e-5_zipf1_s0                 64.0  0.989  1.000  0.985    0.987  0.006
+E4_AM_lr3e-5_zipf1_s1                 13.8  0.854  0.971  0.815    0.833  0.001
+E4_AM_lr3e-5_zipf1_s2                 24.7  0.956  0.998  0.940    0.948  0.003
+
+Zipf, tail accuracy at the final checkpoint, different lengths, mean over seeds:
+  AA: 0.579  (n=3: 0.571, 0.659, 0.507)
+  AM: 0.913  (n=3: 0.985, 0.815, 0.940)
+Exact two-sided permutation tests on tail accuracy (the final checkpoint, different lengths):
+  AM vs AA                                 diff +0.334  p = 0.100  (n = 3 vs 3)
+
+Zipf, tail accuracy at 16M sequences, mean over seeds:
+  AA: 0.645  (n=3: 0.683, 0.694, 0.559)
+  AM: 0.929  (n=2: 0.953, 0.905)
+Exact two-sided permutation tests on tail accuracy (16M sequences):
+  AM vs AA                                 diff +0.284  p = 0.100  (n = 2 vs 3)
